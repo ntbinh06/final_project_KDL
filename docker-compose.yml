@@ -1,0 +1,108 @@
+version: '3.9'
+
+services:
+  # MongoDB với authentication
+  mongodb:
+    image: mongo:6.0
+    container_name: oil_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: hippo
+      MONGO_INITDB_ROOT_PASSWORD: 12345678
+    volumes:
+      - mongo_data:/data/db
+
+  # Mongo Express để dễ xem dữ liệu
+  mongo-express:
+    image: mongo-express:1.0.0
+    container_name: mongo_express
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: hippo
+      ME_CONFIG_MONGODB_ADMINPASSWORD: 12345678
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: 'true'
+    ports:
+      - "8081:8081"
+
+  # Ingestion
+  ingestion:
+    build:
+      context: ./ingestion
+      dockerfile: Dockerfile
+    container_name: oil_ingestion
+    restart: unless-stopped
+    env_file:
+      - ./ingestion/.env
+    environment:
+      - MONGO_URL=mongodb://hippo:12345678@mongodb:27017
+      - DB_NAME=oil_db
+    depends_on:
+      - mongodb
+
+  # API
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: final_project-api
+    restart: unless-stopped
+    ports:
+      - "8017:8017"
+    env_file:
+      - ./api/.env
+    environment:
+      - MONGO_URL=mongodb://hippo:12345678@mongodb:27017
+      - DB_NAME=oil_db
+    depends_on:
+      - mongodb
+
+  # Analysis
+  analysis:
+    build:
+      context: ./analysis
+      dockerfile: Dockerfile
+    container_name: oil_analysis
+    restart: unless-stopped
+    env_file:
+      - ./analysis/.env
+    environment:
+      - MONGO_URL=mongodb://hippo:12345678@mongodb:27017
+      - DB_NAME=oil_db
+    depends_on:
+      - mongodb
+
+  # Prediction
+  prediction:
+    build:
+      context: ./prediction
+      dockerfile: Dockerfile
+    container_name: oil_prediction
+    restart: unless-stopped
+    env_file:
+      - ./prediction/.env
+    environment:
+      - MONGO_URL=mongodb://hippo:12345678@mongodb:27017
+      - DB_NAME=oil_db
+    depends_on:
+      - mongodb
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: oil_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:

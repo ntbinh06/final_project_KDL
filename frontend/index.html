@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Oil Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .chart { width: 100%; max-width: 1000px; margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <h1>Oil Dashboard</h1>
+  <p>Charts: Sản lượng, Nhu cầu, Giá USD, Thuế, Chiến tranh, Giá vận chuyển container</p>
+
+  <div class="chart">
+    <h3>Giá USD</h3>
+    <canvas id="priceChart"></canvas>
+  </div>
+
+  <div class="chart">
+    <h3>Sản lượng</h3>
+    <canvas id="prodChart"></canvas>
+  </div>
+
+  <div class="chart">
+    <h3>Nhu cầu</h3>
+    <canvas id="demandChart"></canvas>
+  </div>
+
+  <div class="chart">
+    <h3>Thuế</h3>
+    <canvas id="taxChart"></canvas>
+  </div>
+
+  <div class="chart">
+    <h3>Chiến tranh (score)</h3>
+    <canvas id="riskChart"></canvas>
+  </div>
+
+  <div class="chart">
+    <h3>Giá vận chuyển container</h3>
+    <canvas id="shipChart"></canvas>
+  </div>
+
+  <h3>Dự đoán giá ngày mai</h3>
+  <div id="prediction"></div>
+
+  <script src="/charts.js"></script>
+</body>
+</html>
